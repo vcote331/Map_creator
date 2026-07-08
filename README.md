@@ -47,6 +47,11 @@ None of this depends on the game's networking code, so it imports cleanly into a
    and how a hunter/seeker chase would flow through the space before worrying about how it looks.
    - Every piece players can walk on or bump into needs a **Mesh Collider**.
    - Mark finished, non-moving pieces **Static** (top-right of the Inspector).
+   - **If a shape looks solid pink**: that's normal, not broken — ProBuilder's default material
+     for new shapes doesn't work with this game's render pipeline (URP). Fix: in the Project
+     window, right-click → **Create > Material** (it'll automatically use the correct shader),
+     then select your pink object(s) in the **Hierarchy** (the panel listing every object in your
+     scene, usually on the left) and drag the new material onto them in the Scene view.
 3. **Fill in `PropCatalog.asset`** with the prop types your map needs — for each entry, assign a
    mesh, a material, and a collider shape/size. (Or ask us for the real catalog if you'd rather
    place the actual props the game ships with.)
@@ -60,9 +65,15 @@ None of this depends on the game's networking code, so it imports cleanly into a
    - `SpawnMarker_PlayerStart` — one per player start position.
    - `SpawnMarker_DropZone` — **exactly one** per map. Resize it via its `Drop Zone Radius` field
      in the Inspector to match your intended drop-off area.
-6. **Bake a NavMesh** — `Window > AI > Navigation`, mark your walkable geometry Static, hit
-   **Bake**. The game's bot players need this to move around; do it last, after your layout is
-   final, and re-bake if you change the level later.
+6. **Bake a NavMesh** — the game's bot players need this to move around. Do it last, after your
+   layout is final, and re-bake if you change the level later:
+   - In the Hierarchy, right-click → **Create Empty**, name it `NavMeshSurfaceHost`.
+   - With it selected, in the Inspector click **Add Component**, search "Nav Mesh Surface", add it.
+   - On that component, change **Collect Objects** to **All**.
+   - Confirm your walkable geometry (floor, walls, etc.) is marked **Static** (top-right of the
+     Inspector when selected) — the NavMesh bake only picks up Static objects.
+   - Click **Bake** at the bottom of the NavMesh Surface component. A blue overlay should appear
+     over your walkable floor in the Scene view.
 
 Nothing here is expensive to redo — keep iterating on layout, prop density, and marker placement
 as much as you want before exporting.
@@ -74,15 +85,26 @@ No handoff needed — export a self-contained map file right from your own proje
 1. Open **Chameleon > Map Kit > Export Map Bundle**.
 2. Fill in **Map Id** (must exactly match your scene's file name), **Display Name** (what players
    see in the game's map list), **Author**, and **Version**.
-3. Fix anything the tool flags — it checks your scene is saved, marker counts, Unity version
+3. **Output Folder** is just a staging spot for the export — it defaults to a `MapExport` folder
+   next to your project and can be anywhere convenient. It is **not** where the game looks for
+   maps (see step 6 below) — you'll move the result there yourself in a moment.
+4. Fix anything the tool flags — it checks your scene is saved, marker counts, Unity version
    (blocks by default on a mismatch — this is the #1 cause of a bundle that won't load), a baked
    NavMesh, URP, and that nothing outside the kit's own components snuck into the scene (those
    would show up as missing scripts in the game).
-4. Click **Build Map Bundle**. You get a `Maps/<MapId>/` folder containing a `.chameleonmap` file
-   and a `map.json` manifest.
-5. **Copy that whole folder into the game's `Maps` folder** — on your own machine to host it, and
-   on any friend's machine that wants to join a lobby using it. The game finds it automatically;
-   there's nothing to register or send to anyone.
+5. Click **Build Map Bundle**. Inside your chosen Output Folder you'll now have:
+   ```
+   <Output Folder>/Maps/<MapId>/
+       <mapid>.chameleonmap
+       map.json
+   ```
+   That whole `<MapId>` folder (both files together) is your map — the two-step
+   "Output Folder → then the actual game" is easy to miss the first time, so to be explicit:
+   **this step alone does not put your map anywhere the game can see it yet.**
+6. **Copy that `<MapId>` folder into the game's own `Maps` folder** — i.e. drag/copy
+   `<Output Folder>/Maps/<MapId>/` so it becomes `<game folder>/Maps/<MapId>/`. Do this on your
+   own machine to host it, and on any friend's machine that wants to join a lobby using it. Once
+   it's there, the game finds it automatically — nothing to register, nothing to send to anyone.
 
 Your map then shows up in the Host Lobby's map list by its Display Name — nothing about it works
 differently from a map built directly in the main project. Right now this distribution step is

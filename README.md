@@ -1,8 +1,9 @@
 # Map Creator Kit
 
 This package lets you build a map for our game in your **own** Unity project — you don't need
-access to the game's main codebase for any of this. When your map is finished, you export it and
-send it back to us; we handle wiring it into the real game from there.
+access to the game's main codebase for any of this. When your map is finished, you export it as a
+self-contained file right from your own project and drop it into the game's `Maps` folder — no
+handoff, no sending anything back, no one else has to do anything to your map for it to work.
 
 ## What's in the kit
 
@@ -13,23 +14,29 @@ send it back to us; we handle wiring it into the real game from there.
 - **`PropScatterWindow.cs`** — an in-editor tool for placing prop instances by Ctrl+Clicking in the
   Scene view.
 - **`SpawnPointMarker.cs`** + three marker prefabs — placeholders you drop into your scene to mark
-  where player spawns, loot spawns, and the drop-off zone should go. They're just visual markers
-  (colored spheres) — we convert them into the real thing after you send your map back.
+  where player spawns, loot spawns, and the drop-off zone should go. Just visual markers (colored
+  spheres) — the game converts them into the real thing automatically the moment your map loads.
+- **The Export Map Bundle tool** (`Chameleon > Map Kit > Export Map Bundle`) — packages your
+  finished scene into a map file the game can load directly.
 
 None of this depends on the game's networking code, so it imports cleanly into any Unity project.
 
 ## Requirements
 
-- **Unity 6000.5.2f1** recommended (not required, but avoids Unity nagging about upgrading assets
-  when your work gets imported into the main project later). Install via Unity Hub if needed.
+- **Unity 6000.5.2f1 — this exact version.** Not just recommended: the export tool checks this and
+  blocks exporting by default on a mismatch, since a bundle built in a different Unity version is
+  the single most common reason it fails to load. Install via Unity Hub if needed.
 - **ProBuilder** — free, not included in this package. Add it yourself via
   `Window > Package Manager > Unity Registry > ProBuilder`.
+- **AI Navigation** — free, not included either. Add it via
+  `Window > Package Manager > Unity Registry > AI Navigation`. You need this to bake a NavMesh
+  (see below) — bots on the game's side need it to move around your map.
 
 ## Getting started
 
 1. Create a new, empty Unity 6 project (or use one you already have going).
 2. Import `MapCreatorKit.unitypackage`: `Assets > Import Package > Custom Package`.
-3. Add ProBuilder from the Package Manager if it isn't already in your project.
+3. Add ProBuilder and AI Navigation from the Package Manager if they aren't already in your project.
 
 ## Building your map
 
@@ -53,21 +60,34 @@ None of this depends on the game's networking code, so it imports cleanly into a
    - `SpawnMarker_PlayerStart` — one per player start position.
    - `SpawnMarker_DropZone` — **exactly one** per map. Resize it via its `Drop Zone Radius` field
      in the Inspector to match your intended drop-off area.
+6. **Bake a NavMesh** — `Window > AI > Navigation`, mark your walkable geometry Static, hit
+   **Bake**. The game's bot players need this to move around; do it last, after your layout is
+   final, and re-bake if you change the level later.
 
 Nothing here is expensive to redo — keep iterating on layout, prop density, and marker placement
-as much as you want before sending anything back.
+as much as you want before exporting.
 
-## Sending your map back
+## Exporting your map
 
-Export your finished scene — `Assets > Export Package`, selecting the scene and anything it
-references — and send us the resulting `.unitypackage`. If your map only uses this kit's assets
-plus built-in Unity/ProBuilder geometry, exporting just the scene file is usually enough; mention
-what you included when you send it.
+No handoff needed — export a self-contained map file right from your own project:
 
-We'll import it, run a converter that turns your markers into the real spawn/loot/drop-zone
-system, bake pathfinding data, and register your map in the game. From that point your map works
-exactly like one built directly in the main project — nothing about this process makes it a
-lesser version.
+1. Open **Chameleon > Map Kit > Export Map Bundle**.
+2. Fill in **Map Id** (must exactly match your scene's file name), **Display Name** (what players
+   see in the game's map list), **Author**, and **Version**.
+3. Fix anything the tool flags — it checks your scene is saved, marker counts, Unity version
+   (blocks by default on a mismatch — this is the #1 cause of a bundle that won't load), a baked
+   NavMesh, URP, and that nothing outside the kit's own components snuck into the scene (those
+   would show up as missing scripts in the game).
+4. Click **Build Map Bundle**. You get a `Maps/<MapId>/` folder containing a `.chameleonmap` file
+   and a `map.json` manifest.
+5. **Copy that whole folder into the game's `Maps` folder** — on your own machine to host it, and
+   on any friend's machine that wants to join a lobby using it. The game finds it automatically;
+   there's nothing to register or send to anyone.
+
+Your map then shows up in the Host Lobby's map list by its Display Name — nothing about it works
+differently from a map built directly in the main project. Right now this distribution step is
+manual (you place the folder yourself); automatic Steam Workshop upload/download is planned for
+later but isn't built yet.
 
 ## Questions
 

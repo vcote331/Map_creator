@@ -34,9 +34,21 @@ None of this depends on the game's networking code, so it imports cleanly into a
 
 ## Getting started
 
-1. Create a new, empty Unity 6 project (or use one you already have going).
-2. Import `MapCreatorKit.unitypackage`: `Assets > Import Package > Custom Package`.
-3. Add ProBuilder and AI Navigation from the Package Manager if they aren't already in your project.
+1. **Download `MapCreatorKit.unitypackage`** from this repo — click the file above (or in the
+   `Code` tab), then the **Download raw file** button. (No account needed to download.)
+2. **Create a new, empty Unity 6 project** (or use one you already have going): open Unity Hub →
+   **New Project** → pick the **3D (URP)** template → name it whatever you like.
+3. **Import the kit**: with your project open, go to the top menu **Assets > Import Package >
+   Custom Package…**. A file browser opens — navigate to wherever you downloaded
+   `MapCreatorKit.unitypackage` in step 1 and select it. A window listing all the kit's files
+   pops up with everything checked — click **Import** in the bottom-right to bring them in.
+4. **Add ProBuilder and AI Navigation**, if they aren't already in your project: top menu
+   **Window > Package Manager**, in that window switch the dropdown at the top-left from "In
+   Project" to **Unity Registry**, search "ProBuilder", select it, click **Install** (bottom-right
+   of the package's page). Repeat the same for "AI Navigation".
+
+Once installed, let the Editor finish compiling (a spinner or progress bar in the bottom-right
+corner) before doing anything else — this can take a minute or two the first time.
 
 ## Building your map
 
